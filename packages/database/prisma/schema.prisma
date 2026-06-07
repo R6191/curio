@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// v1: シングルユーザー。userId は固定値 "owner"
+// v2: User テーブルを追加し外部キー化する
+model InterestKeyword {
+  id        String   @id @default(cuid())
+  userId    String   @default("owner")
+  keyword   String
+  threshold Int      @default(50)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, keyword])
+}
+
+model Article {
+  id          String     @id @default(cuid())
+  title       String
+  body        String
+  sourceType  SourceType
+  isOpinion   Boolean    @default(false)
+  topicScore  Float      @default(0)
+  generatedAt DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  deletedAt   DateTime?
+
+  sources  Source[]
+  keywords ArticleKeyword[]
+}
+
+model Source {
+  id        String     @id @default(cuid())
+  articleId String
+  url       String
+  type      SourceType
+  isOpinion Boolean    @default(false)
+
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+}
+
+// keyword は文字列を直接保持（InterestKeyword への FK なし）
+model ArticleKeyword {
+  id        String @id @default(cuid())
+  articleId String
+  keyword   String
+
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@unique([articleId, keyword])
+  @@index([keyword])
+}
+
+enum SourceType {
+  NEWS
+  BLOG
+  REDDIT
+}
