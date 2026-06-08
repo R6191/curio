@@ -11,8 +11,10 @@
   "dependencies": {
     "@curio/database": "workspace:*",
     "@fastify/cors": "^9.0.1",
+    "dotenv": "^16.4.5",
     "fastify": "^4.27.0",
-    "fastify-plugin": "^4.5.1"
+    "fastify-plugin": "^4.5.1",
+    "rss-parser": "^3.13.0"
   },
   "devDependencies": {
     "@types/node": "^20.12.12",
